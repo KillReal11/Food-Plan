@@ -187,20 +187,31 @@ def today_menu(request):
         return render(request, "card3.html", {"subscription": None})
 
     today = timezone.now().date()
-    daily_menu = get_or_create_daily_menu(subscription, today).first()
+    daily_menu = get_or_create_daily_menu(subscription, today)
 
     persons_count = subscription.persons_count
 
-    recipes_data = [
-        {
-            "recipe": recipe,
-            "ingredients": recipe.ingredients_for_persons(persons_count),
-            "total_calories": recipe.total_calories,
-        }
-        for recipe in daily_menu.recipes.all()
-    ]
+    recipes_by_meal = {recipe.meal_type_id: recipe for recipe in daily_menu.recipes.all()}
 
-    recipes_data.sort(key=lambda item: item["recipe"].meal_type.order)
+    menu_items = []
+    for meal_type in sorted(subscription.meal_types.all(), key=lambda meal_type: meal_type.order):
+        recipe = recipes_by_meal.get(meal_type.id)
+        if recipe:
+            menu_items.append(
+                {
+                    "meal_type": meal_type,
+                    "recipe": recipe,
+                    "ingredients": recipe.ingredients_for_persons(persons_count),
+                    "total_calories": recipe.total_calories,
+                }
+            )
+        else:
+            menu_items.append(
+                {
+                    "meal_type": meal_type,
+                    "recipe": None,
+                }
+            )
 
     return render(
         request,
@@ -208,7 +219,7 @@ def today_menu(request):
         {
             "subscription": subscription,
             "daily_menu": daily_menu,
-            "recipes_data": recipes_data,
+            "menu_items": menu_items,
             "persons_count": persons_count,
         },
     )

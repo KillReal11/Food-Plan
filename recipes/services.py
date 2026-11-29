@@ -43,7 +43,7 @@ def get_or_create_daily_menu(subscription, date):
     if created:
         _choose_recipes(menu, subscription)
 
-    return DailyMenu.objects.for_subscription(subscription, date).with_recipes()
+    return DailyMenu.objects.for_subscription(subscription, date).with_recipes().first()
 
 
 def _choose_recipes(daily_menu, subscription):
@@ -51,6 +51,7 @@ def _choose_recipes(daily_menu, subscription):
     excluded = list(subscription.allergy_to.values_list("id", flat=True))
 
     chosen = []
+
     for meal in meal_types:
         suitable_recipes = list(
             Recipe.objects.filter(meal_type=meal, menu_type=subscription.menu_type)
