@@ -1,5 +1,7 @@
 from pathlib import Path
+import os
 
+from django.contrib.messages import constants as messages_constants
 from environs import Env
 
 env = Env()
@@ -117,3 +119,8 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+YOOKASSA_SHOP_ID = env.str("YOOKASSA_SHOP_ID", "")
+YOOKASSA_SECRET_KEY = env.str("YOOKASSA_SECRET_KEY", "")
+
+MESSAGE_TAGS = {messages_constants.ERROR: "danger"}

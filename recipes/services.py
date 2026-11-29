@@ -1,8 +1,11 @@
 import calendar
 import random
+import uuid
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from yookassa import Configuration, Payment
 
 from .models import DailyMenu, Recipe, Subscription
 
@@ -25,9 +28,7 @@ def create_subscription(user, *, plan, menu_type, meal_types, persons_count, all
         persons_count=persons_count,
         expires_at=add_months(timezone.now(), plan.duration_months),
         price=Subscription.calculate_price(meal_types, plan),
-        # TODO: заглушка оплаты — пока считаем, что оплата всегда проходит.
-        # Когда подключим платёжку, здесь должно быть False до подтверждения.
-        is_paid=True,
+        is_paid=False,
     )
     subscription.meal_types.set(meal_types)
     subscription.allergy_to.set(allergens)
@@ -62,3 +63,38 @@ def _choose_recipes(daily_menu, subscription):
             chosen.append(random.choice(suitable_recipes))
 
     daily_menu.recipes.set(chosen)
+
+
+def _configure_yookassa():
+    Configuration.account_id = settings.YOOKASSA_SHOP_ID
+    Configuration.secret_key = settings.YOOKASSA_SECRET_KEY
+
+
+def create_payment(subscription, return_url):
+    _configure_yookassa()
+    payment = Payment.create(
+        {
+            "amount": {"value": str(subscription.price), "currency": "RUB"},
+            "confirmation": {"type": "redirect", "return_url": return_url},
+            "capture": True,
+            "description": f"Подписка FoodPlan №{subscription.pk}",
+            "metadata": {"subscription_id": subscription.pk},
+        },
+        str(uuid.uuid4()),
+    )
+    subscription.payment_id = payment.id
+    subscription.save(update_fields=["payment_id"])
+    return payment.confirmation.confirmation_url
+
+
+def sync_payment_status(subscription):
+    if subscription.is_paid:
+        return "succeeded"
+    if not subscription.payment_id:
+        return None
+    _configure_yookassa()
+    status = Payment.find_one(subscription.payment_id).status
+    if status == "succeeded":
+        subscription.is_paid = True
+        subscription.save(update_fields=["is_paid"])
+    return status

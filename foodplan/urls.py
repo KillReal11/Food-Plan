@@ -15,6 +15,7 @@ urlpatterns = [
     path("lk/", views.lk_view, name="lk"),
     path("today-menu/", views.today_menu, name="today_menu"),
     path("order/", views.order, name="order"),
+    path("payment/return/<int:subscription_id>/", views.payment_return_view, name="payment_return"),
 ]
 
 if settings.DEBUG:

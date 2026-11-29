@@ -1,14 +1,24 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .forms import MAX_PERSONS, LoginForm, OrderForm, ProfileForm, RegistrationForm
 from .models import Recipe, Subscription
-from .services import create_subscription, get_or_create_daily_menu
+from .services import (
+    create_payment,
+    create_subscription,
+    get_or_create_daily_menu,
+    sync_payment_status,
+)
+
+logger = logging.getLogger(__name__)
 
 MENU_IMAGES = {
     "classic": "img/menu_classical.png",
@@ -155,7 +165,7 @@ def order(request):
         form = OrderForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
-            create_subscription(
+            subscription = create_subscription(
                 request.user,
                 plan=data["plan"],
                 menu_type=data["menu_type"],
@@ -163,8 +173,17 @@ def order(request):
                 persons_count=data["persons_count"],
                 allergens=data["allergies"],
             )
-            messages.success(request, "Подписка оформлена! Спасибо за заказ.")
-            return redirect("lk")
+            return_url = request.build_absolute_uri(
+                reverse("payment_return", args=[subscription.pk])
+            )
+            try:
+                confirmation_url = create_payment(subscription, return_url)
+            except Exception:
+                logger.exception("Не удалось создать платёж для подписки %s", subscription.pk)
+                subscription.delete()
+                form.add_error(None, "Не удалось создать платёж. Попробуйте ещё раз позже.")
+            else:
+                return redirect(confirmation_url)
     else:
         form = OrderForm()
 
@@ -223,3 +242,21 @@ def today_menu(request):
             "persons_count": persons_count,
         },
     )
+
+
+@login_required
+def payment_return_view(request, subscription_id):
+    subscription = get_object_or_404(Subscription, pk=subscription_id, user=request.user)
+    try:
+        status = sync_payment_status(subscription)
+    except Exception:
+        logger.exception("Не удалось получить статус платежа %s", subscription.payment_id)
+        status = None
+
+    if status == "succeeded":
+        messages.success(request, "Оплата прошла, подписка оформлена. Спасибо за заказ!")
+    elif status == "canceled":
+        messages.error(request, "Оплата не прошла. Оформите подписку ещё раз.")
+    else:
+        messages.info(request, "Платёж ещё обрабатывается. Обновите страницу чуть позже.")
+    return redirect("lk")
