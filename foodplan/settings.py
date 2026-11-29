@@ -1,5 +1,4 @@
 from pathlib import Path
-import os
 
 from django.contrib.messages import constants as messages_constants
 from environs import Env
