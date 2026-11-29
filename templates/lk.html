@@ -5,7 +5,7 @@
     <header>
         <nav class="navbar navbar-expand-md navbar-light fixed-top navbar__opacity">
             <div class="container">
-                <a class="navbar-brand" href="{% url 'index' %}">
+                <a class="navbar-brand" href="{% url 'home' %}">
                     <img src="{% static 'img/logo.8d8f24edbb5f.svg' %}" height="55" width="189" alt="">
                 </a>
                 {% if user.is_authenticated %}
@@ -24,6 +24,11 @@
 {% endblock %}
 {% block content %}
     <main style="margin-top: calc(2rem + 85px);">
+        {% if messages %}
+        <div class="container">
+            {% for message in messages %}<div class="alert alert-success">{{ message }}</div>{% endfor %}
+        </div>
+        {% endif %}
         <section>
             <div class="container">
                 <div class="row">
@@ -40,9 +45,9 @@
                             <span class="badge rounded-circle position-absolute bottom-0 end-0 foodplan__bg_green avatar__plus"><a href="#"
                                     class="link-dark text-decoration-none align-middle">+</a></span>
                         </div>
-                        <h3 class="card-title text-center">Tim</h3>
+                        <h3 class="card-title text-center">{{ user.first_name|default:user.email }}</h3>
                         <div class="d-block">
-                            <button class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button>
+                            <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button></form>
                         </div>
                     </div>
 
@@ -58,18 +63,21 @@
                             </ul>
                             <div class="tab-content mt-2">
                                 <div class="tab-pane fade show active" id="data">
-                                    <form action="">
+                                    <form action="" method="post">
+                                        {% csrf_token %}
                                         <div class="mb-3">
                                             <div class="d-flex align-items-center justify-content-between">
                                                 <label for="exampleInputEmail1" class="form-label">Имя</label>
                                                 <small><a href="#" class="link-dark foodplan_green">изменить</a></small>
                                             </div>
                                         
-                                            <input type="text" class="form-control" id="name">
+                                            <input type="text" class="form-control" id="name" name="first_name" value="{{ profile_form.first_name.value }}">
+                                            {{ profile_form.first_name.errors }}
                                         </div>
                                         <div class="mb-3">
                                             <label for="exampleInputEmail1" class="form-label">Email</label>
-                                            <input type="email" class="form-control" id="email" aria-describedby="emailHelp">
+                                            <input type="email" class="form-control" id="email" name="email" aria-describedby="emailHelp" value="{{ profile_form.email.value }}">
+                                            {{ profile_form.email.errors }}
                                         </div>
                                         <div class="mb-3">
                                             <div class="d-flex align-items-center justify-content-between">
@@ -90,41 +98,47 @@
                                     </form>
                                 </div>
                                 <div class="tab-pane fade" id="menu">
-                                    <div class="row">
-                                        <div class="col-2">
-                                            <img src="{% static 'img/circle1.png' %}" alt="" class="w-100">
-                                        </div>
-                                        <div class="col-10 col-md-10">
-                                            <div class="row">
-                                                <div class="col-12">
-                                                    <h2>Название подписки</h2>
-                                                </div>
-                                                <div class="col-md-12 col-lg-9">
-                                                    <h6>Описание подписки Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eius saepe ea nobis necessitatibus
-                                                        consectetur rem! Eligendi assumenda facere sint quibusdam dolorem quasi doloribus nemo, temporibus molestiae
-                                                        distinctio cum laboriosam sed. Lorem ipsum dolor sit, amet consectetur adipisicing elit. Eius saepe ea nobis
-                                                        necessitatibus consectetur rem! Eligendi
-                                                        assumenda facere sint quibusdam dolorem quasi doloribus nemo, temporibus molestiae distinctio cum laboriosam
-                                                        sed.</h6>
-                                                </div>
-                                                <div class="col-md-12 col-lg-3 text-muted d-flex flex-column justify-content-between">
-                                                    <div class="d-flex flex-row justify-content-between">
-                                                        <small>Персоны: </small><small>3</small>
-                                                    </div>
-                                                    <div class="d-flex flex-row justify-content-between">
-                                                        <small>Аллергии: </small><small>нет</small>
-                                                    </div>
-                                                    <div class="d-flex flex-row justify-content-between">
-                                                        <small>Калории: </small><small>1400</small>
-                                                    </div>
-                                                    <div class="d-flex flex-row justify-content-between">
-                                                        <small>Кол-во приёмов пищи: </small><small>4</small>
-                                                    </div>
-                                                    
-                                                </div>
+                                    {% for subscription in subscriptions %}
+                                        <div class="row">
+                                            <div class="col-2">
+                                                <img src="{% static 'img/circle1.png' %}" alt="" class="w-100">
                                             </div>
+                                            <div class="col-10 col-md-10">
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <h2>{{ subscription.plan.name }}</h2>
+                                                    </div>
+                                                    <div class="col-md-12 col-lg-9">
+                                                        <h6>{{ subscription.menu_type.name }}</h6>
+                                                    </div>
+                                                    <div class="col-md-12 col-lg-3 text-muted d-flex flex-column justify-content-between">
+                                                        <div class="d-flex flex-row justify-content-between">
+                                                            <small>Персоны: </small><small>{{ subscription.persons_count }}</small>
+                                                        </div>
+                                                        <div class="d-flex flex-row justify-content-between">
+                                                            <small>Аллергии: </small>
+                                                            <small>
+                                                                {% for allergy in subscription.allergy_to.all %}
+                                                                    {{ allergy.name }}{% if not forloop.last %}, {% endif %}
+                                                                {% empty %}
+                                                                    Нет
+                                                                {% endfor %}
+                                                            </small>
+                                                        </div>
+                                                        <div class="d-flex flex-row justify-content-between">
+                                                            <small>Калории: </small><small>{{ subscription.daily_calories }}</small>
+                                                        </div>
+                                                        <div class="d-flex flex-row justify-content-between">
+                                                            <small>Кол-во приёмов пищи: </small><small>{{ subscription.meal_types.count }}</small>
+                                                        </div>
+                                                        
+                                                    </div>
+                                                </div>
+                                            </div>    
                                         </div>
-                                    </div>
+                                    {% empty %}
+                                        <p>Нет активных подписок</p>
+                                    {% endfor %}
                                 </div>
                             </div>
                             
