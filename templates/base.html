@@ -19,7 +19,18 @@
                 <a class="navbar-brand" href="{% url 'home' %}">
                     <img src="{% static 'img/logo.8d8f24edbb5f.svg' %}" height="55" width="189" alt="">
                 </a>
-                <a href="{% url 'login' %}" class="btn shadow-none btn-outline-success foodplan_green foodplan__border_green">Войти</a>
+                {% if user.is_authenticated %}
+                    <div class="nav-item align-items-center d-md-flex flex-grow-1 justify-content-end">
+                        <span class="foodplan_green" style="margin-right: 1rem;">{{ user.email }}</span>
+                        <a href="{% url 'lk' %}" class="btn shadow-none btn-outline-success foodplan_green foodplan__border_green">
+                            Личный кабинет
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn shadow-none btn-outline-success foodplan_green foodplan__border_green">
+                        Войти
+                    </a>
+                {% endif %}
             </div>
         </nav>
     </header>
