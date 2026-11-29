@@ -112,6 +112,10 @@
                                                                 нет
                                                             {% endfor %}
                                                         </h6>
+                                                        <p>
+                                                            Дата начала: {{ subscription.started_at|date:"d.m.Y" }}<br>
+                                                            Дата окончания: {{ subscription.expires_at|date:"d.m.Y" }}
+                                                        </p>
                                                     </div>
                                                     <div class="col-md-12 col-lg-5 text-muted d-flex flex-column justify-content-between">
                                                         <div class="d-flex flex-row justify-content-between">
