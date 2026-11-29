@@ -148,6 +148,12 @@ def _order_context(request, form):
 
 
 def order(request):
+    if (
+        request.user.is_authenticated
+        and Subscription.objects.for_user(request.user).active().exists()
+    ):
+        messages.info(request, "У вас уже есть действующая подписка.")
+        return redirect("lk")
     if request.method == "POST":
         if not request.user.is_authenticated:
             return redirect_to_login(request.path)
