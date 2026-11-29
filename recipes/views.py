@@ -6,10 +6,9 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from recipes.models import Recipe
-
 from .forms import MAX_PERSONS, LoginForm, OrderForm, ProfileForm, RegistrationForm
-from .services import create_subscription
+from .models import Recipe, Subscription
+from .services import create_subscription, get_or_create_daily_menu
 
 MENU_IMAGES = {
     "classic": "img/menu_classical.png",
@@ -180,5 +179,47 @@ def index(request):
     return render(request, "index.html")
 
 
-def recipe_detail(request):
-    return render(request, "card3.html")
+@login_required
+def today_menu(request):
+    subscription = Subscription.objects.for_user(request.user).active().first()
+
+    if not subscription:
+        return render(request, "card3.html", {"subscription": None})
+
+    today = timezone.now().date()
+    daily_menu = get_or_create_daily_menu(subscription, today)
+
+    persons_count = subscription.persons_count
+
+    recipes_by_meal = {recipe.meal_type_id: recipe for recipe in daily_menu.recipes.all()}
+
+    menu_items = []
+    for meal_type in sorted(subscription.meal_types.all(), key=lambda meal_type: meal_type.order):
+        recipe = recipes_by_meal.get(meal_type.id)
+        if recipe:
+            menu_items.append(
+                {
+                    "meal_type": meal_type,
+                    "recipe": recipe,
+                    "ingredients": recipe.ingredients_for_persons(persons_count),
+                    "total_calories": recipe.total_calories,
+                }
+            )
+        else:
+            menu_items.append(
+                {
+                    "meal_type": meal_type,
+                    "recipe": None,
+                }
+            )
+
+    return render(
+        request,
+        "card3.html",
+        {
+            "subscription": subscription,
+            "daily_menu": daily_menu,
+            "menu_items": menu_items,
+            "persons_count": persons_count,
+        },
+    )
