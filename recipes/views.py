@@ -6,10 +6,9 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import MAX_PERSONS, LoginForm, OrderForm, ProfileForm, RegistrationForm
 from recipes.models import Recipe
 
-from .forms import MAX_PERSONS, LoginForm, OrderForm, RegistrationForm
+from .forms import MAX_PERSONS, LoginForm, OrderForm, ProfileForm, RegistrationForm
 from .services import create_subscription
 
 MENU_IMAGES = {
