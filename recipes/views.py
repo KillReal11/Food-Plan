@@ -65,6 +65,7 @@ def lk_view(request):
         profile_form = ProfileForm(instance=user)
     subscriptions = user.subscriptions.filter(is_paid=True, expires_at__gt=timezone.now())
     for subscription in subscriptions:
+        subscription.menu_image = MENU_IMAGES.get(subscription.menu_type.slug, DEFAULT_MENU_IMAGE)
         daily_menu = subscription.daily_menus.filter(date=timezone.localdate()).first()
         total_calories = 0
         if daily_menu:
