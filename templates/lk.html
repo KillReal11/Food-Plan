@@ -8,7 +8,16 @@
                 <a class="navbar-brand" href="{% url 'index' %}">
                     <img src="{% static 'img/logo.8d8f24edbb5f.svg' %}" height="55" width="189" alt="">
                 </a>
-                <button class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button>
+                {% if user.is_authenticated %}
+                    <div class="nav-item align-items-center d-md-flex flex-grow-1 justify-content-end">
+                        <span class="foodplan_green" style="margin-right: 1rem;">{{ user.email }}</span>
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button></form>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn shadow-none btn-outline-success foodplan_green foodplan__border_green">
+                        Войти
+                    </a>
+                {% endif %}
             </div>
         </nav>
     </header>
