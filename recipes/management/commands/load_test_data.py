@@ -8,18 +8,10 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from recipes.models import (
-    Allergen,
-    DailyMenu,
-    Ingredient,
-    MealType,
-    MenuType,
-    Recipe,
-    RecipeIngredient,
-    Subscription,
-    SubscriptionPlan,
-    User,
-)
+from dictionaries.models import Allergen, MealType, MenuType
+from recipes.models import Ingredient, Recipe, RecipeIngredient
+from subscriptions.models import DailyMenu, Subscription, SubscriptionPlan
+from users.models import User
 
 TEST_IMAGES = Path(__file__).resolve().parent.parent.parent / "testdata" / "images"
 
@@ -340,7 +332,7 @@ class Command(BaseCommand):
     def _create_subscriptions(self, users, subscription_plans, meal_types, menu_types, allergens):
         data = [
             (0, "1 месяц", 2, ["Завтрак", "Обед", "Ужин"], "Классическое", []),
-            (1, "3 месяца", 1, ["Завтрак", "Обед"], "Кето", ["Орехи и бобовые"]),
+            (1, "3 месяца", 1, ["Завтрак", "Ужин"], "Кето", ["Орехи и бобовые"]),
         ]
         result = []
         for user_id, plan_name, persons_count, meals, menu_name, allergy in data:

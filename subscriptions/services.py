@@ -7,7 +7,9 @@ from django.db import transaction
 from django.utils import timezone
 from yookassa import Configuration, Payment
 
-from .models import DailyMenu, Recipe, Subscription
+from recipes.models import Recipe
+
+from .models import DailyMenu, Subscription
 
 
 def add_months(value, months):
