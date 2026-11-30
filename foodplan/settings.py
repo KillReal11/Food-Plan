@@ -23,7 +23,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "dictionaries",
     "recipes",
+    "subscriptions",
+    "users",
 ]
 
 MIDDLEWARE = [
@@ -65,15 +68,15 @@ DATABASES = {
 }
 
 
-AUTH_USER_MODEL = "recipes.User"
+AUTH_USER_MODEL = "users.User"
 
 AUTHENTICATION_BACKENDS = [
-    "recipes.backends.EmailOrUsernameBackend",
+    "users.backends.EmailOrUsernameBackend",
     "django.contrib.auth.backends.ModelBackend",
 ]
 
-LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "lk"
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "users:lk"
 LOGOUT_REDIRECT_URL = "home"
 
 AUTH_PASSWORD_VALIDATORS = [

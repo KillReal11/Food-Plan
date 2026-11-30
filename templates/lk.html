@@ -11,10 +11,10 @@
                 {% if user.is_authenticated %}
                     <div class="nav-item align-items-center d-md-flex flex-grow-1 justify-content-end">
                         <span class="foodplan_green" style="margin-right: 1rem;">{{ user.email }}</span>
-                        <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button></form>
+                        <form method="post" action="{% url 'users:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button></form>
                     </div>
                 {% else %}
-                    <a href="{% url 'login' %}" class="btn shadow-none btn-outline-success foodplan_green foodplan__border_green">
+                    <a href="{% url 'users:login' %}" class="btn shadow-none btn-outline-success foodplan_green foodplan__border_green">
                         Войти
                     </a>
                 {% endif %}
@@ -47,7 +47,7 @@
                         </div>
                         <h3 class="card-title text-center">{{ user.first_name|default:user.email }}</h3>
                         <div class="d-block">
-                            <form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button></form>
+                            <form method="post" action="{% url 'users:logout' %}" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-outline-success shadow-none foodplan_green foodplan__border_green">Выйти</button></form>
                         </div>
                     </div>
 
@@ -101,7 +101,7 @@
                                     {% for subscription in subscriptions %}
                                         <div class="row">
                                             <div class="col-2">
-                                                <a href="{% url 'today_menu' %}">
+                                                <a href="{% url 'subscriptions:today_menu' %}">
                                                     <img src="{% static subscription.menu_image %}" alt="" class="w-100">
                                                 </a>
                                             </div>
@@ -141,7 +141,7 @@
                                                             </small>
                                                         </div>
                                                         <div class="d-flex flex-row justify-content-between">
-                                                            <small>Калории: </small><small>{{ subscription.daily_calories }}</small>
+                                                            <small>Калории: </small><small>{{ subscription.daily_calories|floatformat:0 }}</small>
                                                         </div>
                                                         <div class="d-flex flex-row justify-content-between">
                                                             <small>Кол-во приёмов пищи: </small><small>{{ subscription.meal_types.count }}</small>
