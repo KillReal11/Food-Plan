@@ -19,7 +19,7 @@
         <section>
             <div class="container">
                 <h1><strong class="foodplan_green">1 шаг </strong>до первого меню</h1>
-                <h5 class="text-secondary mb-3">Вам будет доступно 4 типа меню: Классическое, Низкоуглеводное, Вегетарианское и Кето.</h5>
+                <h5 class="text-secondary mb-3">Вам будет доступно {{ menu_types|length }} типа меню: {% for item in menu_types %}{{ item.obj.name }}{% if not forloop.last %}, {% endif %}{% endfor %}.</h5>
                 {% if form.errors %}
                 <div class="alert alert-danger">
                     {% for field, errors in form.errors.items %}{% for error in errors %}<div>{{ error }}</div>{% endfor %}{% endfor %}
