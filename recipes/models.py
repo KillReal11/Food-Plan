@@ -222,6 +222,7 @@ class Subscription(models.Model):
         "цена на момент покупки", max_digits=10, decimal_places=2, default=0
     )
     is_paid = models.BooleanField("оплачено", default=False)
+    payment_id = models.CharField("ID платежа ЮKassa", max_length=64, blank=True)
 
     objects = SubscriptionQuerySet.as_manager()
 
